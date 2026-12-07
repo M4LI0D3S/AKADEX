@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Akadex - Data Mahasiswa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--ink:#14171f;--muted:#6b7280;--line:#e5e7eb;--accent:#2f4bff;--accent-soft:#e9ecff;--danger:#d92d20;--ok:#12805c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1015;--surface:#161a22;--ink:#eef0f5;--muted:#9099a8;--line:#262c38;--accent:#7b8dff;--accent-soft:#1c2240;--danger:#ff6b60;--ok:#4cc79b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1015;--surface:#161a22;--ink:#eef0f5;--muted:#9099a8;--line:#262c38;--accent:#7b8dff;--accent-soft:#1c2240;--danger:#ff6b60;--ok:#4cc79b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 20px 64px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:32px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0}
+header p{margin:4px 0 0;color:var(--muted)}
+button,input,select{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat span{color:var(--muted);font-size:13px}
+.stat b{display:block;font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.dist{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:28px}
+.dist h2{font-size:13px;font-weight:500;color:var(--muted);margin:0 0 12px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:150px 1fr 28px;align-items:center;gap:12px;font-size:13px;background:none;border:0;padding:2px;cursor:pointer;text-align:left;border-radius:6px;width:100%}
+.bar:hover{background:var(--bg)}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--accent-soft);overflow:hidden}
+.bar i em{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .4s}
+.bar.on{background:var(--accent-soft)}
+.bar b{text-align:right}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.search{flex:1 1 260px;position:relative}
+.search input{width:100%;padding:11px 14px 11px 40px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
+select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:13px 18px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;font-weight:500;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--bg)}
+.nim{color:var(--muted);font-variant-numeric:tabular-nums}
+.name{font-weight:600}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.tag.cuti{background:var(--bg);color:var(--muted)}
+.tag.lulus{background:transparent;color:var(--ok);border:1px solid var(--ok)}
+.act{text-align:right}
+.act button{background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:6px;font-weight:600}
+.act button:hover{color:var(--ink);background:var(--line)}
+.act .del.sure{color:#fff;background:var(--danger)}
+.empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.count{margin:12px 2px 0;color:var(--muted);font-size:13px}
+dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(440px,calc(100% - 32px));background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(10,12,20,.45)}
+dialog h2{margin:0 0 16px;font-size:20px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:12px}
+label input,label select{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:400}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--danger);font-size:13px;min-height:20px;margin:0 0 8px}
+.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.hb{display:flex;gap:8px;flex-wrap:wrap}.note{margin:-12px 0 16px;color:var(--muted);font-size:13px}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;padding:10px;font:12px/1.5 ui-monospace,monospace}
+@media(max-width:720px){.stats{grid-template-columns:1fr 1fr}.bar{grid-template-columns:110px 1fr 24px}}
+body:not(.in) .wrap,body:not(.in) #top{display:none}body.in #login{display:none}
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lbox{width:min(400px,100%);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:32px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;margin-bottom:20px}
+.lbox h1{font-size:24px}.lbox p{color:var(--muted);margin:6px 0 20px}.lbox .btn{width:100%;margin-top:4px}
+.lbox .hint{margin:18px 0 0;font-size:12.5px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+#top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+#top b{margin-right:12px;font-size:17px}#top .sp{flex:1}#who{font-size:13px;color:var(--muted);margin-right:6px}
+.nav{border:0;background:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
+.nav.on{background:var(--accent-soft);color:var(--accent)}
+.welcome{margin-bottom:24px}.welcome h1{font-size:30px}.welcome p{color:var(--muted);margin:4px 0 0}
+h2.sec{font-size:15px;margin:28px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;display:grid;gap:4px}
+.tile:hover{border-color:var(--accent)}.tile span{color:var(--muted);font-size:13px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel h3{font-size:14px;margin:0 0 10px}.panel ul,#sv-l{margin:0;padding-left:18px}.panel li,#sv-l li{margin:0 0 8px;font-size:14px}
+.d{color:var(--accent);font-weight:700}.small{color:var(--muted);font-size:12.5px;margin-top:20px}
+@media(max-width:720px){.tiles{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="login"><form class="lbox" id="lf" novalidate>
+  <div class="logo">A</div><h1>Masuk ke Akadex</h1><p>Gunakan akun kampus Anda untuk melanjutkan.</p>
+  <label>Nama pengguna<input id="lu" autocomplete="username"></label>
+  <label>Kata sandi<input id="lp" type="password" autocomplete="current-password"></label>
+  <p class="err" id="le" role="alert" style="margin:0 0 8px"></p>
+  <button class="btn primary" type="submit">Masuk</button>
+  <p class="hint">Akun demo: admin / admin123, dosen / dosen123 (pembimbing), dosenpti / pti123 dan dosenbd / bd123 (dosen mata kuliah), mahasiswa / mhs123. Login ini hanya simulasi untuk prototype dan belum aman untuk data sungguhan.</p>
+</form></div>
+<nav id="top"><b>Akadex</b><button class="nav on" data-v="home">Beranda</button><button class="nav" data-v="data">Data mahasiswa</button><button class="nav" data-v="nilai" id="nav-n" hidden>Mata kuliah dan nilai</button><button class="nav" data-v="role" id="nav-r" hidden></button><span class="sp"></span><span id="who"></span><button class="btn" id="out">Keluar</button></nav>
+<div class="wrap" id="v-home" hidden>
+  <div class="welcome"><h1 id="hi"></h1><p id="hd"></p></div>
+  <section class="stats" id="hstats" aria-label="Ringkasan"></section>
+  <h2 class="sec">Layanan administrasi</h2><div class="tiles" id="tiles"></div>
+  <div class="cols" style="margin-top:28px">
+    <div class="panel"><h3>Pengumuman</h3><ul id="news"></ul></div>
+    <div class="panel"><h3>Kalender akademik</h3><ul id="cal"></ul></div>
+    <div class="panel"><h3>Permohonan terbaru</h3><ul id="feed"></ul></div>
+  </div>
+  <p class="small">Seluruh data pada beranda adalah contoh untuk keperluan prototype.</p>
+</div>
+<div class="wrap" id="v-role" hidden></div>
+<div class="wrap" id="v-nilai" hidden>
+  <header><div><h1>Mata kuliah dan nilai</h1><p id="nips"></p></div></header>
+  <section class="stats" id="nstats" style="grid-template-columns:repeat(3,1fr)"></section>
+  <div class="card"><div class="scroll"><table>
+    <thead><tr><th>Kode</th><th>Mata kuliah</th><th>SKS</th><th>Semester</th><th>Nilai</th><th>Angka mutu</th><th>Status</th></tr></thead>
+    <tbody id="nrows"></tbody></table></div></div>
+  <p class="count">Skala nilai: A = 4,00, A- = 3,75, B+ = 3,50, B = 3,00. IPK dihitung dari jumlah SKS dikali angka mutu, dibagi total SKS. Data pada halaman ini adalah contoh.</p>
+</div>
+<div class="wrap" id="v-data" hidden>
+<header>
+  <div><h1>Data mahasiswa</h1><p>Cari, hitung, dan kelola data mahasiswa.</p></div>
+  <div class="hb"><button class="btn" id="backup">Cadangan data</button><button class="btn primary" id="add">Tambah mahasiswa</button></div>
+</header>
+
+<p class="note" id="note"></p>
+<section class="stats" aria-label="Ringkasan">
+  <div class="stat"><span>Total mahasiswa</span><b id="s-total">0</b></div>
+  <div class="stat"><span>Mahasiswa aktif</span><b id="s-aktif">0</b></div>
+  <div class="stat"><span>Rata-rata IPK</span><b id="s-ipk">0</b></div>
+  <div class="stat"><span>Program studi</span><b id="s-prodi">0</b></div>
+</section>
+
+<section class="dist"><h2>Jumlah per program studi (klik untuk memfilter)</h2><div class="bars" id="bars"></div></section>
+
+<div class="tools">
+  <div class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Cari nama atau NIM" aria-label="Cari mahasiswa">
+  </div>
+  <select id="fstatus" aria-label="Filter status"><option value="">Semua status</option><option>Aktif</option><option>Cuti</option><option>Lulus</option></select>
+  <select id="sort" aria-label="Urutkan">
+    <option value="nama">Urutkan: Nama</option><option value="ipk">Urutkan: IPK tertinggi</option><option value="angkatan">Urutkan: Angkatan terbaru</option>
+  </select>
+</div>
+
+<div class="card"><div class="scroll">
+<table>
+  <thead><tr><th>NIM</th><th>Nama</th><th>Program studi</th><th>Angkatan</th><th>IPK</th><th>Status</th><th></th></tr></thead>
+  <tbody id="rows"></tbody>
+</table></div>
+<div class="empty" id="empty" hidden>Tidak ada mahasiswa yang cocok. Ubah kata kunci atau tambah data baru.</div>
+</div>
+<p class="count" id="count"></p>
+</div>
+
+<dialog id="sv"><h2 id="sv-t"></h2><ul id="sv-l"></ul><p class="note" id="sv-m" style="margin:12px 0 0"></p><div class="foot"><button class="btn" id="sv-x">Tutup</button><button class="btn primary" id="sv-a"></button></div></dialog>
+<dialog id="bk"><h2>Cadangan data</h2><p class="note" style="margin:0 0 12px">Salin teks CSV ini, lalu simpan ke Google Drive atau Google Sheets sebagai cadangan.</p><textarea id="bk-t" readonly rows="8"></textarea><div class="foot"><button class="btn" id="bk-close">Tutup</button><button class="btn primary" id="bk-copy">Salin</button></div></dialog>
+<dialog id="dlg">
+  <form method="dialog" id="form" novalidate>
+    <h2 id="dtitle">Tambah mahasiswa</h2>
+    <label>Nama lengkap<input id="f-nama" autocomplete="off"></label>
+    <div class="row">
+      <label>NIM<input id="f-nim" inputmode="numeric" autocomplete="off"></label>
+      <label>Angkatan<input id="f-angkatan" inputmode="numeric" maxlength="4"></label>
+    </div>
+    <label>Program studi<input id="f-prodi" list="prodis" autocomplete="off"><datalist id="prodis"></datalist></label>
+    <div class="row">
+      <label>IPK (0–4)<input id="f-ipk" inputmode="decimal"></label>
+      <label>Status<select id="f-status"><option>Aktif</option><option>Cuti</option><option>Lulus</option></select></label>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="foot"><button type="button" class="btn" id="cancel">Batal</button><button type="submit" class="btn primary">Simpan</button></div>
+  </form>
+</dialog>
+
+<script>
+const KEY='mahasiswa-v1';
+const seed=[
+ {id:1,nama:'Aulia Rahma',nim:'2201001',prodi:'Teknik Informatika',angkatan:2022,ipk:3.82,status:'Aktif'},
+ {id:2,nama:'Bagas Pratama',nim:'2201014',prodi:'Teknik Informatika',angkatan:2022,ipk:3.41,status:'Aktif'},
+ {id:3,nama:'Citra Lestari',nim:'2102007',prodi:'Sistem Informasi',angkatan:2021,ipk:3.65,status:'Aktif'},
+ {id:4,nama:'Dimas Aryo',nim:'2102020',prodi:'Sistem Informasi',angkatan:2021,ipk:2.98,status:'Cuti'},
+ {id:5,nama:'Eka Putri',nim:'2003011',prodi:'Manajemen',angkatan:2020,ipk:3.55,status:'Lulus'},
+ {id:6,nama:'Fajar Nugroho',nim:'2303005',prodi:'Manajemen',angkatan:2023,ipk:3.12,status:'Aktif'},
+ {id:7,nama:'Gita Maharani',nim:'2303018',prodi:'Akuntansi',angkatan:2023,ipk:3.90,status:'Aktif'},
+ {id:8,nama:'Hendra Wijaya',nim:'2004009',prodi:'Akuntansi',angkatan:2020,ipk:3.27,status:'Lulus'},
+ {id:9,nama:'Intan Permata',nim:'2201033',prodi:'Teknik Informatika',angkatan:2022,ipk:3.74,status:'Aktif'},
+ {id:10,nama:'Joko Santoso',nim:'2105002',prodi:'Teknik Sipil',angkatan:2021,ipk:3.05,status:'Aktif'}
+];
+let data=load(),prodiFilter='',editId=null,pendingDel=null,role='admin';
+const NOTES={admin:'Admin prodi: dapat melihat, menambah, mengubah, dan menghapus data.',dosen:'Dosen: hanya dapat melihat dan mencari data.',mhs:'Mahasiswa: IPK disembunyikan demi privasi, data tidak dapat diubah.',dmk:'Dosen mata kuliah: hanya dapat melihat dan mencari data.'};
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return seed.slice()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function filtered(){
+  const q=$('q').value.trim().toLowerCase(),st=$('fstatus').value,s=$('sort').value;
+  const r=data.filter(m=>(!q||m.nama.toLowerCase().includes(q)||m.nim.includes(q))&&(!st||m.status===st)&&(!prodiFilter||m.prodi===prodiFilter));
+  r.sort((a,b)=>s==='ipk'&&role!=='mhs'?b.ipk-a.ipk:s==='angkatan'?b.angkatan-a.angkatan:a.nama.localeCompare(b.nama));
+  return r;
+}
+function render(){
+  $('add').hidden=role!=='admin';$('backup').hidden=role!=='admin';$('note').textContent=NOTES[role];
+  const list=filtered();
+  $('rows').innerHTML=list.map(m=>`<tr>
+    <td class="nim">${esc(m.nim)}</td><td class="name">${esc(m.nama)}</td><td>${esc(m.prodi)}</td>
+    <td>${m.angkatan}</td><td>${role==='mhs'?'Dirahasiakan':m.ipk.toFixed(2)}</td>
+    <td><span class="tag ${m.status.toLowerCase()}">${m.status}</span></td>
+    <td class="act">${role==='admin'?`<button data-e="${m.id}">Ubah</button><button class="del ${pendingDel===m.id?'sure':''}" data-d="${m.id}">${pendingDel===m.id?'Yakin hapus?':'Hapus'}</button>`:''}</td></tr>`).join('');
+  $('empty').hidden=list.length>0;
+  $('count').textContent=`Menampilkan ${list.length} dari ${data.length} mahasiswa`;
+  const prodis=[...new Set(data.map(m=>m.prodi))].sort();
+  const avg=data.length?data.reduce((a,m)=>a+m.ipk,0)/data.length:0;
+  $('s-total').textContent=data.length;
+  $('s-aktif').textContent=data.filter(m=>m.status==='Aktif').length;
+  $('s-ipk').textContent=role==='mhs'?'—':avg.toFixed(2);
+  $('s-prodi').textContent=prodis.length;
+  const max=Math.max(1,...prodis.map(p=>data.filter(m=>m.prodi===p).length));
+  $('bars').innerHTML=prodis.map(p=>{const n=data.filter(m=>m.prodi===p).length;
+    return `<button class="bar ${prodiFilter===p?'on':''}" data-p="${esc(p)}"><span>${esc(p)}</span><i><em style="width:${n/max*100}%"></em></i><b>${n}</b></button>`}).join('')||'<span class="nim">Belum ada data.</span>';
+  $('prodis').innerHTML=prodis.map(p=>`<option value="${esc(p)}">`).join('');
+}
+['q','fstatus','sort'].forEach(id=>$(id).addEventListener('input',()=>{pendingDel=null;render()}));
+$('bars').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;prodiFilter=prodiFilter===b.dataset.p?'':b.dataset.p;render()});
+$('rows').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-e]'),dl=e.target.closest('[data-d]');
+  if(ed)openForm(+ed.dataset.e);
+  if(dl){const id=+dl.dataset.d;if(pendingDel===id){data=data.filter(m=>m.id!==id);pendingDel=null;save()}else pendingDel=id;render()}
+});
+function openForm(id){
+  editId=id;const m=data.find(x=>x.id===id)||{nama:'',nim:'',prodi:'',angkatan:new Date().getFullYear(),ipk:'',status:'Aktif'};
+  $('dtitle').textContent=id?'Ubah data mahasiswa':'Tambah mahasiswa';
+  $('f-nama').value=m.nama;$('f-nim').value=m.nim;$('f-prodi').value=m.prodi;$('f-angkatan').value=m.angkatan;$('f-ipk').value=m.ipk;$('f-status').value=m.status;$('err').textContent='';
+  $('dlg').showModal();$('f-nama').focus();
+}
+$('add').onclick=()=>openForm(null);
+const USERS={admin:{pw:'admin123',nama:'Admin Prodi',role:'admin',label:'Admin prodi'},dosen:{pw:'dosen123',nama:'Dosen Pembimbing',role:'dosen',label:'Dosen pembimbing'},mahasiswa:{pw:'mhs123',nama:'Aulia Rahma',role:'mhs',label:'Mahasiswa'},dosenpti:{pw:'pti123',nama:'Dosen Pengampu PTI',role:'dmk',label:'Dosen mata kuliah',mk:'PTI301'},dosenbd:{pw:'bd123',nama:'Dosen Pengampu Basis Data',role:'dmk',label:'Dosen mata kuliah',mk:'BSD303'}};
+let me=null,cur=null,LOG=[],NILAI={},feed=[{id:1,t:'Surat keterangan',by:'Citra Lestari',st:'Menunggu'},{id:2,t:'Kartu Rencana Studi',by:'Bagas Pratama',st:'Menunggu'},{id:3,t:'Kartu Rencana Studi',by:'Intan Permata',st:'Menunggu'}];
+const STATS={admin:()=>[['Total mahasiswa',data.length],['Mahasiswa aktif',data.filter(m=>m.status==='Aktif').length],['Permohonan masuk',feed.filter(f=>f.st==='Menunggu'&&f.t!=='Kartu Rencana Studi').length],['UKT belum lunas',12]],dosen:()=>[['Mahasiswa bimbingan',8],['KRS menunggu persetujuan',feed.filter(f=>f.st==='Menunggu'&&f.t==='Kartu Rencana Studi').length],['Kelas hari ini',2],['Bimbingan minggu ini',4]],mhs:()=>[['SKS semester ini',sum(MK.filter(m=>!m[4]),m=>m[2])],['IPK',ipk().toFixed(2)],['Status UKT','Lunas'],['Kehadiran','94%']]};
+const SERV=[
+{t:'Kartu Rencana Studi',d:'Isi dan setujui KRS semester ini',rows:['Semester ganjil 2026/2027','Batas pengisian: 20 Desember 2026','Maksimum 24 SKS'],a:'Ajukan KRS'},
+{t:'Jadwal kuliah',d:'Jadwal mingguan dan ruang kelas',rows:['Senin 08.00, Pengantar Teknologi Informasi (Lab 2)','Selasa 10.00, Algoritma (R. 305)','Kamis 13.00, Basis Data (Lab 1)']},
+{t:'Pembayaran UKT',d:'Tagihan dan status pembayaran',rows:['Tagihan semester ganjil: Rp 4.500.000','Status: lunas','Pembayaran lewat virtual account bank']},
+{t:'Surat keterangan',d:'Ajukan surat aktif kuliah',rows:['Diproses 1 sampai 2 hari kerja','Ditandatangani secara digital'],a:'Ajukan surat'},
+{t:'Presensi',d:'Rekap kehadiran per mata kuliah',rows:['Pengantar Teknologi Informasi: 14 dari 16 hadir','Basis Data: 13 dari 14 hadir']},
+{t:'Beasiswa',d:'Informasi dan pendaftaran beasiswa',rows:['KIP Kuliah: pendaftaran terbuka','Beasiswa prestasi: IPK minimal 3,50'],a:'Daftar beasiswa'},
+{t:'Data mahasiswa',d:'Cari, hitung, dan kelola data',go:'data'},
+{t:'Mata kuliah dan nilai',d:'Daftar mata kuliah, nilai, dan IPK',go:'nilai',only:'mhs'},
+{t:'Persetujuan',d:'Proses permohonan dan kirim pengumuman',go:'role',only:'admin'},
+{t:'Persetujuan KRS',d:'Setujui KRS mahasiswa bimbingan',go:'role',only:'dosen'},
+{t:'Input nilai',d:'Isi nilai mahasiswa di kelas Anda',go:'role',only:'dmk'},
+{t:'Profil dan keamanan',d:'Data diri dan ganti kata sandi',go:'role',only:'mhs'},
+{t:'Bantuan',d:'Tanya admin prodi',rows:['Jam layanan: Senin sampai Jumat, 08.00 sampai 15.00'],a:'Kirim pertanyaan'}];
+Object.assign(SERV[0],{only:'mhs'});
+Object.assign(SERV[1],{alt:{dosen:['Senin 08.00, mengajar Pengantar Teknologi Informasi (Lab 2)','Selasa 10.00, mengajar Algoritma dan Pemrograman (R. 305)','Kamis 13.00, mengajar Basis Data (Lab 1)']}});
+Object.assign(SERV[2],{only:'mhs admin',alt:{admin:['Lunas: 88 mahasiswa','Belum lunas: 12 mahasiswa','Data pembayaran bank diperbarui setiap hari']}});
+Object.assign(SERV[3],{only:'mhs admin',alt:{admin:['Permohonan surat diproses di menu Persetujuan','Surat ditandatangani secara digital']}});
+Object.assign(SERV[4],{only:'mhs dosen',alt:{dosen:['Pengantar Teknologi Informasi: rata-rata hadir 92%','Basis Data: rata-rata hadir 89%']}});
+Object.assign(SERV[5],{only:'mhs admin',alt:{admin:['Berkas pendaftar menunggu verifikasi: 5']}});
+SERV[SERV.length-1].alt={admin:['Pertanyaan masuk menunggu balasan: 2']};
+STATS.dmk=()=>{const n=data.filter(m=>m.status==='Aktif').length,d=Object.keys(GR[me.mk]||{}).length;return [['Kelas',me.mk],['Mahasiswa di kelas',n],['Sudah dinilai',d],['Belum dinilai',n-d]]};
+SERV[1].alt.dmk=SERV[1].alt.dosen;SERV[4].only='mhs dosen dmk';SERV[4].alt.dmk=SERV[4].alt.dosen;
+const NEWS=['Pengisian KRS dibuka sampai 20 Desember 2026','Libur akhir tahun 25 Desember 2026 sampai 1 Januari 2027','Presentasi projek PTI pada pertemuan 15 dan 16'];
+const CAL=[['8 Des','Tugas projek PTI'],['15 Des','Ujian akhir semester'],['20 Des','Batas pengisian KRS'],['25 Des','Libur nasional']];
+const GP={'A':4,'A-':3.75,'B+':3.5,'B':3,'C':2,'D':1,'E':0};
+const MK=[['KAL101','Kalkulus',3,1,'A'],['LOG102','Logika Informatika',3,1,'B'],['BIG103','Bahasa Inggris',2,1,'A-'],['PAN104','Pendidikan Pancasila',2,1,'A-'],
+['SDG201','Sistem Digital',3,2,'A'],['STD202','Struktur Data',3,2,'A'],['ARK203','Arsitektur Komputer',3,2,'A'],['PBO204','Pemrograman Berorientasi Objek',3,2,'A'],
+['PTI301','Pengantar Teknologi Informasi',3,3,''],['ALG302','Algoritma dan Pemrograman',3,3,''],['BSD303','Basis Data',3,3,''],['JKM304','Jaringan Komputer',3,3,''],['STA305','Statistika',2,3,'']];
+const sum=(a,f)=>a.reduce((x,m)=>x+f(m),0);
+function ipk(){const d=MK.filter(m=>m[4]);return sum(d,m=>m[2]*GP[m[4]])/sum(d,m=>m[2])}
+function nilai(){
+  const d=MK.filter(m=>m[4]);
+  $('nstats').innerHTML=[['IPK',ipk().toFixed(2)],['SKS lulus',sum(d,m=>m[2])],['Mata kuliah berjalan',MK.length-d.length]].map(([l,v])=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`).join('');
+  $('nips').textContent=[1,2].map(s=>{const g=d.filter(m=>m[3]===s);return 'IPS semester '+s+': '+(sum(g,m=>m[2]*GP[m[4]])/sum(g,m=>m[2])).toFixed(2)}).join(', ');
+  $('nrows').innerHTML=MK.map(m=>`<tr><td class="nim">${m[0]}</td><td class="name">${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td><td>${m[4]||'-'}</td><td>${m[4]?GP[m[4]].toFixed(2):'-'}</td><td><span class="tag ${m[4]?'':'cuti'}">${m[4]?'Selesai':'Berjalan'}</span></td></tr>`).join('');
+}
+const KRS='Kartu Rencana Studi';
+function logit(s){LOG.unshift(new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+', '+me.nama+' '+s)}
+function qtable(list){if(!list.length)return '<div class="card"><div class="empty">Tidak ada permohonan.</div></div>';
+  return `<div class="card"><div class="scroll"><table><thead><tr><th>Permohonan</th><th>Pemohon</th><th>Status</th><th></th></tr></thead><tbody>${list.map(f=>`<tr><td class="name">${esc(f.t)}</td><td>${esc(f.by)}</td><td><span class="tag ${f.st==='Disetujui'?'lulus':f.st==='Menunggu'?'cuti':''}"${f.st==='Ditolak'?' style="background:transparent;color:var(--danger);border:1px solid var(--danger)"':''}>${f.st}</span></td><td class="act">${f.st==='Menunggu'?`<button data-a="ok" data-id="${f.id}">Setujui</button><button data-a="no" data-id="${f.id}">Tolak</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>`}
+const GR={};
+const huruf=n=>n>=85?'A':n>=80?'A-':n>=75?'B+':n>=70?'B':n>=60?'C':n>=50?'D':'E';
+function dmkView(){
+  const c=MK.find(m=>m[0]===me.mk),g=GR[me.mk]=GR[me.mk]||{},ro=data.filter(m=>m.status==='Aktif');
+  $('v-role').innerHTML=`<header><div><h1>Input nilai: ${c[1]}</h1><p>${c[0]}, ${c[2]} SKS. Anda hanya dapat mengisi nilai untuk mata kuliah yang Anda ampu.</p></div><button class="btn primary" data-save="1">Simpan nilai</button></header>
+  <div class="card"><div class="scroll"><table><thead><tr><th>NIM</th><th>Nama</th><th>Nilai angka (0 sampai 100)</th><th>Nilai huruf</th></tr></thead><tbody>${ro.map(m=>`<tr><td class="nim">${esc(m.nim)}</td><td class="name">${esc(m.nama)}</td><td><input data-n="${esc(m.nim)}" inputmode="numeric" value="${g[m.nim]??''}" aria-label="Nilai ${esc(m.nama)}" style="width:90px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)"></td><td class="hr">${g[m.nim]!=null?huruf(g[m.nim]):'-'}</td></tr>`).join('')}</tbody></table></div></div>
+  <p class="count">Skala: 85 ke atas A, 80 A-, 75 B+, 70 B, 60 C, 50 D, di bawah 50 E. Nilai kosong berarti belum dinilai.</p><p class="note" id="rmsg" role="status" style="margin:8px 0 0"></p>`;
+}
+$('v-role').addEventListener('input',e=>{const i=e.target.closest('[data-n]');if(!i)return;const n=Number(i.value.replace(',','.')),c=i.closest('tr').querySelector('.hr');c.textContent=i.value.trim()===''||isNaN(n)||n<0||n>100?'-':huruf(n)});
+$('v-role').addEventListener('click',e=>{
+  if(!e.target.closest('[data-save]'))return;
+  const g=GR[me.mk],ins=[...document.querySelectorAll('[data-n]')],upd={};
+  for(const i of ins){const v=i.value.trim();if(v==='')continue;const n=Number(v.replace(',','.'));
+    if(isNaN(n)||n<0||n>100){$('rmsg').textContent='Nilai '+i.getAttribute('aria-label').replace('Nilai ','')+' harus berupa angka 0 sampai 100. Perbaiki lalu simpan lagi.';i.focus();return}
+    upd[i.dataset.n]=n}
+  const row=MK.find(m=>m[0]===me.mk);
+  ins.forEach(i=>{const k=i.dataset.n;if(k in upd)g[k]=upd[k];else delete g[k];if(k==='2201001')row[4]=k in upd?huruf(upd[k]):''});
+  logit('menyimpan nilai '+row[1]+' untuk '+Object.keys(upd).length+' mahasiswa');
+  $('rmsg').textContent=Object.keys(upd).length+' nilai tersimpan, '+(ins.length-Object.keys(upd).length)+' mahasiswa belum dinilai.'});
+function roleView(){if(role==='dmk')return dmkView();
+  let h='';
+  if(role==='admin'){
+    h=`<header><div><h1>Persetujuan dan pengelolaan</h1><p>Proses permohonan, kirim pengumuman, dan pantau aktivitas.</p></div></header>
+    <h2 class="sec">Permohonan masuk</h2>${qtable(feed.filter(f=>f.t!==KRS))}
+    <h2 class="sec">Kirim pengumuman</h2><div class="tools"><div class="search"><input id="ann" placeholder="Tulis pengumuman untuk semua pengguna" aria-label="Pengumuman" style="padding-left:14px"></div><button class="btn primary" data-post="1">Kirim</button></div>
+    <h2 class="sec">Log aktivitas</h2><div class="panel"><ul>${LOG.slice(0,8).map(l=>`<li>${esc(l)}</li>`).join('')||'<li>Belum ada aktivitas.</li>'}</ul></div>`;
+  }else if(role==='dosen'){
+    h=`<header><div><h1>Persetujuan KRS</h1><p>Setujui KRS mahasiswa bimbingan Anda.</p></div></header>
+    <h2 class="sec">KRS menunggu persetujuan</h2>${qtable(feed.filter(f=>f.t===KRS))}
+    <h2 class="sec">Input nilai: Basis Data, semester 3</h2><div class="card"><div class="scroll"><table><thead><tr><th>NIM</th><th>Nama</th><th>Nilai</th></tr></thead><tbody>${data.filter(m=>m.status==='Aktif').map(m=>`<tr><td class="nim">${esc(m.nim)}</td><td class="name">${esc(m.nama)}</td><td><select data-g="${esc(m.nim)}" aria-label="Nilai ${esc(m.nama)}">${['','A','A-','B+','B','C','D','E'].map(g=>`<option ${(NILAI[m.nim]||'')===g?'selected':''}>${g}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div></div>`;
+  }else{
+    const p=data.find(m=>m.nim==='2201001')||{};
+    h=`<header><div><h1>Profil dan keamanan</h1><p>Periksa data diri dan jaga keamanan akun Anda.</p></div></header>
+    <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="panel"><h3>Data diri</h3><ul><li>NIM: ${esc(p.nim||'-')}</li><li>Nama: ${esc(p.nama||me.nama)}</li><li>Program studi: ${esc(p.prodi||'-')}</li><li>Angkatan: ${p.angkatan||'-'}</li><li>Status: ${esc(p.status||'-')}</li></ul></div>
+    <div class="panel"><h3>Ganti kata sandi</h3><label>Kata sandi lama<input id="pw0" type="password"></label><label>Kata sandi baru<input id="pw1" type="password"></label><button class="btn primary" data-pw="1">Simpan kata sandi</button></div></div>`;
+  }
+  $('v-role').innerHTML=(role==='dosen'?h.split('<h2 class="sec">Input nilai')[0]:h)+'<p class="note" id="rmsg" role="status" style="margin:16px 0 0"></p>';
+}
+$('v-role').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const msg=t=>{$('rmsg').textContent=t};
+  if(b.dataset.a){const f=feed.find(x=>String(x.id)===b.dataset.id);if(f){f.st=b.dataset.a==='ok'?'Disetujui':'Ditolak';logit(f.st.toLowerCase()+' '+f.t+' milik '+f.by);roleView();msg(f.t+' milik '+f.by+': '+f.st.toLowerCase()+'.')}}
+  else if(b.dataset.post){const t=$('ann').value.trim();if(!t){msg('Tulis isi pengumuman terlebih dahulu.');return}NEWS.unshift(t);logit('mengirim pengumuman');roleView();msg('Pengumuman terkirim dan tampil di beranda semua pengguna.')}
+  else if(b.dataset.pw){const o=$('pw0').value,n=$('pw1').value;
+    if(o!==me.pw)msg('Kata sandi lama salah.');
+    else if(n.length<8||!/\d/.test(n)||!/[A-Za-z]/.test(n))msg('Kata sandi baru minimal 8 karakter dan memuat huruf serta angka.');
+    else{me.pw=n;$('pw0').value='';$('pw1').value='';msg('Kata sandi berhasil diganti. Gunakan yang baru saat masuk berikutnya.')}}
+});
+$('v-role').addEventListener('change',e=>{const s=e.target.closest('[data-g]');if(!s)return;NILAI[s.dataset.g]=s.value;
+  if(s.dataset.g==='2201001')MK.find(m=>m[0]==='BSD303')[4]=s.value;
+  logit('mengisi nilai Basis Data untuk NIM '+s.dataset.g);$('rmsg').textContent='Nilai tersimpan.'});
+function show(v){$('nav-n').hidden=role!=='mhs';$('nav-r').hidden=false;$('nav-r').textContent={admin:'Persetujuan',dosen:'Persetujuan KRS',dmk:'Input nilai',mhs:'Profil'}[role];$('v-home').hidden=v!=='home';$('v-data').hidden=v!=='data';$('v-nilai').hidden=v!=='nilai';$('v-role').hidden=v!=='role';document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='data')render();else if(v==='nilai')nilai();else if(v==='role')roleView();else home();window.scrollTo(0,0)}
+function home(){
+  $('hi').textContent='Selamat datang, '+me.nama;
+  $('hd').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', masuk sebagai '+me.label;
+  $('hstats').innerHTML=STATS[me.role]().map(([l,v])=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`).join('');
+  $('tiles').innerHTML=SERV.map((s,i)=>s.only&&!s.only.includes(me.role)?'':`<button class="tile" data-s="${i}"><b>${s.t}</b><span>${s.d}</span></button>`).join('');
+  $('news').innerHTML=NEWS.map(n=>`<li>${n}</li>`).join('');
+  $('cal').innerHTML=CAL.map(c=>`<li><span class="d">${c[0]}</span> ${c[1]}</li>`).join('');
+  const fl=feed.filter(f=>me.role==='admin'||me.role==='dosen'||f.by===me.nama);$('feed').innerHTML=fl.length?fl.map(f=>`<li>${esc(f.t)} oleh ${esc(f.by)}: ${f.st.toLowerCase()}</li>`).join(''):'<li>Belum ada permohonan. Ajukan lewat layanan di atas.</li>';
+}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;cur=SERV[+b.dataset.s];if(cur.go){show(cur.go);return}
+  $('sv-t').textContent=cur.t;$('sv-l').innerHTML=((cur.alt&&cur.alt[me.role])||cur.rows).map(r=>`<li>${r}</li>`).join('');$('sv-m').textContent='';
+  $('sv-a').hidden=!cur.a||me.role!=='mhs';$('sv-a').textContent=cur.a||'';$('sv').showModal()});
+$('sv-x').onclick=()=>$('sv').close();
+$('sv-a').onclick=()=>{feed.unshift({id:Date.now(),t:cur.t,by:me.nama,st:'Menunggu'});logit('mengajukan '+cur.t);$('sv-m').textContent='Permohonan terkirim. Pantau statusnya di beranda.';$('sv-a').hidden=true;home()};
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$('lf').addEventListener('submit',e=>{e.preventDefault();const u=USERS[$('lu').value.trim().toLowerCase()];
+  if(!u||u.pw!==$('lp').value){$('le').textContent='Nama pengguna atau kata sandi salah. Coba lagi.';return}
+  me=u;role=u.role;pendingDel=null;$('lp').value='';$('le').textContent='';$('who').textContent=u.nama;document.body.classList.add('in');show('home')});
+$('out').onclick=()=>{me=null;document.body.classList.remove('in');$('lu').value='';$('lu').focus()};
+$('backup').onclick=()=>{$('bk-t').value=['nim,nama,prodi,angkatan,ipk,status',...data.map(m=>[m.nim,'"'+m.nama+'"','"'+m.prodi+'"',m.angkatan,m.ipk,m.status].join(','))].join('\n');$('bk-copy').textContent='Salin';$('bk').showModal()};
+$('bk-close').onclick=()=>$('bk').close();
+$('bk-copy').onclick=async()=>{const t=$('bk-t');t.select();try{await navigator.clipboard.writeText(t.value);$('bk-copy').textContent='Tersalin'}catch(e){try{document.execCommand('copy');$('bk-copy').textContent='Tersalin'}catch(_){}}};
+$('cancel').onclick=()=>$('dlg').close();
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const m={nama:$('f-nama').value.trim(),nim:$('f-nim').value.trim(),prodi:$('f-prodi').value.trim(),angkatan:parseInt($('f-angkatan').value,10),ipk:parseFloat($('f-ipk').value.replace(',','.')),status:$('f-status').value};
+  let msg='';
+  if(!m.nama||!m.nim||!m.prodi)msg='Nama, NIM, dan program studi wajib diisi.';
+  else if(!/^\d+$/.test(m.nim))msg='NIM hanya boleh berisi angka.';
+  else if(data.some(x=>x.nim===m.nim&&x.id!==editId))msg='NIM sudah terdaftar. Gunakan NIM yang berbeda.';
+  else if(!(m.angkatan>=1990&&m.angkatan<=2100))msg='Angkatan harus berupa tahun, misalnya 2023.';
+  else if(!(m.ipk>=0&&m.ipk<=4))msg='IPK harus antara 0 dan 4.';
+  if(msg){$('err').textContent=msg;return}
+  if(editId)data=data.map(x=>x.id===editId?{...m,id:editId}:x);
+  else data.push({...m,id:Date.now()});
+  save();$('dlg').close();render();
+});
+render();
+</script>
+</body>
+</html>
